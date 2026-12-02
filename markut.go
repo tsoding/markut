@@ -101,7 +101,6 @@ func IsValidChunkName(fileName string) bool {
 
 	return true
 }
-
 func (chunk Chunk) Name(context EvalContext) string {
 	return fmt.Sprintf("%s/%s%s", ChunksFolder, chunk.Hash(context), ChunkFileExt);
 }
@@ -297,7 +296,7 @@ func (context EvalContext) PrintSummary() error {
 		PrintFlagsSummary(context.ExtraOutFlags)
 		fmt.Println()
 	}
-	TwitchVodFileRegexp := "([0-9]+)-[0-9a-f\\-]+\\.mp4"
+	TwitchVodFileRegexp := "^([0-9]+)-[0-9a-f\\-]+\\.mp4$"
 	re := regexp.MustCompile(TwitchVodFileRegexp)
 	fmt.Printf(">>> Twitch Chat Logs (Detected by regex `%s`)\n", TwitchVodFileRegexp)
 	locWidth := MaxTokensLocWidthPlusOne(context.inputPathLog)
@@ -457,7 +456,7 @@ func loadTwitchChatDownloaderCSVButParseManually(path string) ([]ChatMessageGrou
 		})
 	}
 
-	sort.Slice(chatLog, func(i, j int) bool {
+	sort.SliceStable(chatLog, func(i, j int) bool {
 		return chatLog[i].TimeOffset < chatLog[j].TimeOffset
 	})
 
@@ -764,6 +763,7 @@ type Subcommand struct {
 	Run         func(name string, args []string) bool
 	Description string
 }
+
 
 var Subcommands = map[string]Subcommand{
 	"fixup": {
@@ -2086,6 +2086,7 @@ func main() {
 			},
 		},
 	}
+
 
 	name := os.Args[1]
 	args := os.Args[2:]

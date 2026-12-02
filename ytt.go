@@ -30,6 +30,7 @@ import (
 	"strings"
 	"strconv"
 	"fmt"
+	"sort"
 )
 
 const MaxValue = 254
@@ -315,6 +316,14 @@ func generateXML(batches []Batch, params ChatParams) string {
 		}
 	}
 
+	sortedColors := []Color{};
+	for color := range colors {
+		sortedColors = append(sortedColors, color)
+	}
+	sort.SliceStable(sortedColors, func(i, j int) bool {
+		return sortedColors[i].String() < sortedColors[j].String()
+	})
+
 	root := doc.NewElement("timedtext")
 	root.SetAttribute("format", "3")
 	doc.InsertFirstChild(root)
@@ -326,7 +335,7 @@ func generateXML(batches []Batch, params ChatParams) string {
 
 	// Create pen elements for each unique color.
 	penIndex := 0
-	for color := range colors {
+	for _, color := range sortedColors {
 		pen := doc.NewElement("pen")
 		pen.SetAttribute("id", strconv.Itoa(penIndex))
 		if params.textBold {

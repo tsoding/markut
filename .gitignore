@@ -1,7 +1,6 @@
 *.mp4
-*.csv
-*.txt
 markut
 markut.exe
 TAGS
 .build/
+concat-list.txt

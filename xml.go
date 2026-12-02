@@ -4,6 +4,7 @@ package main
 import (
 	"log"
 	"strings"
+	"sort"
 )
 
 const XMLTrace = false
@@ -23,9 +24,26 @@ type XMLElement struct {
 }
 
 func (element *XMLElement) Print(sb *strings.Builder, level int) {
+	type Attribute struct {
+		Name string
+		Value string
+	}
+	sortedAttributes := []Attribute{}
+	for name, value := range element.attributes {
+		sortedAttributes = append(sortedAttributes, Attribute{
+			Name: name,
+			Value: value,
+		})
+	}
+	sort.SliceStable(sortedAttributes, func(i, j int) bool {
+		return sortedAttributes[i].Name < sortedAttributes[j].Name
+	})
+
 	sb.WriteString("<")
 	sb.WriteString(element.name)
-	for name, value := range element.attributes {
+	for i := range sortedAttributes {
+		name  := sortedAttributes[i].Name;
+		value := sortedAttributes[i].Value;
 		sb.WriteString(" ")
 		sb.WriteString(name)
 		sb.WriteString("=")
