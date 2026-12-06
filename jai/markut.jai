@@ -1348,6 +1348,8 @@ subcommands_init :: () {
         run = (name: string, args: []string) -> bool {
             Params :: struct {
                 markut := "MARKUT"; @"?Path to the MARKUT file";
+                // TASK(20261206-232539): unhardcode the video player
+                open_last := false; @"?Open last cut in a video player (hardcoded to mpv for now)";
             }
 
             success, params := parse_arguments(Params, args = args);
@@ -1432,6 +1434,20 @@ subcommands_init :: () {
 
                 log_error("Generated %\n", cut_output_path);
                 log_error("%: NOTE: cut is defined in here\n", loc_string(ctx.cuts[i].end_loc));
+            }
+
+            if params.open_last {
+                if !ctx.cuts {
+                    log_error("ERROR: no cuts are defined to open in the video player");
+                    return false;
+                }
+                cut_output_path := sprint("cut-%.mp4", formatInt(ctx.cuts.count-1, minimum_digits=2));
+                cmd := string.["mpv", cut_output_path];
+                result := Process.run_command(..cmd);
+                if result.exit_code != 0 {
+                    log_error("ERROR: could not run video player with command: %", cmd);
+                    return false;
+                }
             }
 
             return true;
