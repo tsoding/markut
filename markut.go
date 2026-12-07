@@ -2102,5 +2102,4 @@ func main() {
 }
 
 // TASK(20260910-114816): Consider rewritting Markut in a better language
-// TASK(20260910-114828): Embed git hash into the executable and display it on `markut version`
 // TASK(20261122-194158): Allow rendering chunks in parallel

@@ -8,6 +8,64 @@ CHUNK_FILE_EXT                       :: ".mp4";
 TWITCH_VOD_FILE_REGEXP_FOR_REPORTING :: "^([0-9]+)-[0-9a-f\\-]+\\.mp4$";
 CHUNK_HASH_ABBREV                    :: 11;
 MIN_YOUTUBE_CHAPTER_DURATION         : Millis : 10 * 1000;
+GIT_HASH :: #run -> string {
+    cmd := string.["git", "status", "--porcelain"];
+    process_result, output_string := Process.run_command(..cmd, capture_and_return_output = true);
+    if process_result.exit_code != 0 {
+        log("Command \"%\" failed\n", Process.get_quoted_command_string(cmd));
+        return "";
+    }
+
+    dirty := output_string.count > 0;
+
+    cmd = string.["git", "rev-parse", "HEAD"];
+    process_result, output_string = Process.run_command(..cmd, capture_and_return_output = true);
+    if process_result.exit_code != 0 {
+        log("Command \"%\" failed\n", Process.get_quoted_command_string(cmd));
+        return "";
+    }
+
+    sb: String_Builder;
+    append(*sb, slice(output_string, 0, 8));
+    if dirty then append(*sb, "+");
+
+    return builder_to_string(*sb);
+}
+BUILD_TIME :: #run get_current_date();
+COMPILER_VERSION :: #run -> string {
+    #import "Compiler";
+    return compiler_get_version_info(null);
+}
+
+get_current_date :: () -> string {
+    WEEKDAYS :: string.[
+        "Sun", "Tue", "Wed",
+        "Thu", "Fri", "Sat",
+        "Mon",
+    ];
+
+    MONTHS :: string.[
+        "Jan", "Feb", "Mar",
+        "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep",
+        "Oct", "Nov", "Dec",
+    ];
+
+    rawtime: time_t;
+    time(*rawtime);
+    timeinfo := localtime(*rawtime);
+
+    sb: String_Builder;
+    print_to_builder(*sb, "%, ", WEEKDAYS[timeinfo.tm_wday]);
+    print_to_builder(*sb, "% ",  formatInt(timeinfo.tm_mday, minimum_digits = 2));
+    print_to_builder(*sb, "% ",  MONTHS[timeinfo.tm_mon]);
+    print_to_builder(*sb, "% ",  timeinfo.tm_year+1900,);
+    print_to_builder(*sb, "%:",  formatInt(timeinfo.tm_hour, minimum_digits = 2));
+    print_to_builder(*sb, "%:",  formatInt(timeinfo.tm_min, minimum_digits = 2));
+    print_to_builder(*sb, "% ",  formatInt(timeinfo.tm_sec, minimum_digits = 2));
+    print_to_builder(*sb, "%",   to_string(timeinfo.tm_zone));
+    return builder_to_string(*sb);
+}
 
 extract_video_id_from_twitch_vod_file_name :: (name: string) -> string {
     #assert(TWITCH_VOD_FILE_REGEXP_FOR_REPORTING == "^([0-9]+)-[0-9a-f\\-]+\\.mp4$");
@@ -1984,6 +2042,20 @@ subcommands_init :: () {
             return true;
         },
     });
+
+    table_add(*subcommands, "version", {
+        description = "Print the current version of markut",
+        run = (name: string, args: []string) -> bool {
+            print("markut");
+            if GIT_HASH {
+                print(" commit %", GIT_HASH);
+            }
+            print("\n");
+            print("Build time: %\n", BUILD_TIME);
+            print("Compiler version: %\n", COMPILER_VERSION);
+            return true;
+        },
+    });
 }
 
 usage :: (program_name: string) {
@@ -2057,5 +2129,4 @@ Process :: #import "Process";
 // TODO: Catch all the places where loc is passed to print without loc_string() with a meta program
 // TODO: Command_Line should display the default values
 // TASK(20260910-114816): Consider rewritting Markut in a better language
-// TASK(20260910-114828): Embed git hash into the executable and display it on `markut version`
 // TASK(20261122-194158): Allow rendering chunks in parallel
