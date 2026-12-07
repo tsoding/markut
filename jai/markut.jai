@@ -1348,7 +1348,7 @@ subcommands_init :: () {
         run = (name: string, args: []string) -> bool {
             Params :: struct {
                 markut := "MARKUT"; @"?Path to the MARKUT file";
-                // TASK(20261206-232539): unhardcode the video player
+                // TASK(20261206-232539): Unhardcode the video player
                 open_last := false; @"?Open last cut in a video player (hardcoded to mpv for now)";
             }
 
