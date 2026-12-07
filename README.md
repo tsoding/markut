@@ -4,10 +4,10 @@ You describe how you want to edit your video in a `MARKUT` file using a simple [
 
 ## Quick Start
 
-Install [Go](https://golang.org/) and [ffmpeg](https://www.ffmpeg.org/).
+Get Jai compiler (somehow) and [ffmpeg](https://www.ffmpeg.org/).
 
 ```console
-$ go build
+$ jai first.jai
 ```
 
 To get the list of markut subcommands do
@@ -21,6 +21,8 @@ To get the list of functions of the stack language do
 ```console
 $ ./markut funcs
 ```
+
+For the legacy go version see [./legacy/](./legacy/) folder.
 
 <!-- TODO: document available stacks of Markut language -->
 <!-- TODO: document available types and values of Markut language -->

@@ -1345,7 +1345,7 @@ compress_chat_log :: (chat_log: []Chat_Message_Group) -> []Chat_Message_Group {
 }
 
 #run {
-    file_path :: "twitch-2846972015.csv";
+    file_path :: "./tests/twitch-2846972015.csv";
     chat_log, ok := load_twitch_chat_downloader_csv_but_parse_manually(file_path);
     assert(ok);
     ytt_messages: [..]Ytt_Chat_Message;
@@ -1364,7 +1364,7 @@ compress_chat_log :: (chat_log: []Chat_Message_Group) -> []Chat_Message_Group {
     batches := generate_batches(ytt_messages);
     xml := generate_xml(batches);
     chat_ytt: string;
-    chat_ytt, ok = read_entire_file("chat-test.ytt");
+    chat_ytt, ok = read_entire_file("./tests/chat-test.ytt");
     assert(ok);
     assert(chat_ytt == xml);
 }

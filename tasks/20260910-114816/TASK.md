@@ -1,6 +1,6 @@
 # Consider rewritting Markut in a better language
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 100
 - TAGS:
 
